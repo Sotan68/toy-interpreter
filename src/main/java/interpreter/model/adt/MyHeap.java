@@ -49,7 +49,6 @@ public class MyHeap implements IHeap {
         heap = new HashMap<>(content);
     }
 
-    // one "address --> value" line per location, sorted by address
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

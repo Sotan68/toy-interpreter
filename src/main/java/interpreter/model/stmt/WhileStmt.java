@@ -16,7 +16,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
         }
         if (b) {
             var stack = state.getExeStack();
-            stack.push(this); // pushed first, so it runs after the body
+            stack.push(this);
             stack.push(body);
         }
         return state;

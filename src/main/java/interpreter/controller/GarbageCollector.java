@@ -12,15 +12,14 @@ import java.util.stream.Collectors;
 public final class GarbageCollector {
     private GarbageCollector() {}
 
-    /** The addresses that occur in the RefValues of the SymTable. */
     public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
         return symTableValues.stream()
-                .filter(v -> v instanceof RefValue)
-                .map(v -> ((RefValue) v).address())
-                .collect(Collectors.toSet());
+                .filter(v -> v instanceof RefValue) //doar referinte
+                .map(v -> ((RefValue) v).address())//iau adresele
+                .collect(Collectors.toSet()); //le pun intr un set
     }
 
-    /** UNSAFE: keeps only the heap entries referred to directly from the SymTable. */
+    /** UNSAFE: */
     public static Map<Integer, IValue> unsafeGarbageCollector(Set<Integer> symTableAddr,
                                                               Map<Integer, IValue> heap) {
         return heap.entrySet().stream()
@@ -44,7 +43,7 @@ public final class GarbageCollector {
         return reachable;
     }
 
-    /** SAFE: keeps the heap entries reachable from the SymTable, directly or through the heap. */
+    /** SAFE */
     public static Map<Integer, IValue> safeGarbageCollector(Set<Integer> symTableAddr,
                                                             Map<Integer, IValue> heap) {
         Set<Integer> reachable = reachableAddresses(symTableAddr, heap);

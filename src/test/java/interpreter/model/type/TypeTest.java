@@ -15,6 +15,7 @@ class TypeTest {
         assertEquals(new IntValue(0), intType.defaultValue());
         assertEquals("int", intType.toString());
         assertEquals(new IntType(), intType);
+
     }
 
     @Test
