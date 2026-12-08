@@ -8,6 +8,8 @@ import interpreter.model.adt.MyStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class NopStmtTest {
@@ -21,9 +23,9 @@ class NopStmtTest {
     @Test
     void executeLeavesStateUnchanged() throws MyException {
         IStmt nop = new NopStmt();
-        PrgState result = nop.execute(state);
+        Optional<PrgState> result = nop.execute(state);
 
-        assertSame(state, result);
+        assertTrue(result.isEmpty()); // nop creates no thread
         assertTrue(state.getExeStack().isEmpty());
     }
 

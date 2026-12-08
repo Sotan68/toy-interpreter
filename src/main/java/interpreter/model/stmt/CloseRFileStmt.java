@@ -9,10 +9,11 @@ import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue val = exp.eval(state.getSymTable(), state.getHeap());
         if (!(val instanceof StringValue(String fileName))) {
             throw new StatementException("file name expression is not a string");
@@ -31,7 +32,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         }
         //close & remove it from filetable
         fileTable.remove(strVal);
-        return state;
+        return Optional.empty();
     }
 
     @Override
