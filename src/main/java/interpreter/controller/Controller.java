@@ -3,10 +3,7 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
-
-import java.util.Optional;
 
 public class Controller {
     private final IRepository repo;
@@ -33,23 +30,14 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public Optional<PrgState> oneStep(PrgState state) throws MyException {
-        var stack = state.getExeStack();
-        if (stack.isEmpty()) {
-            throw new StatementException("program state stack is empty");
-        }
-        IStmt crtStmt = stack.pop();
-        return crtStmt.execute(state);
-    }
-
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
         if (prg == null) {
             throw new StatementException("repository has no program state");
         }
         logAndDisplay(prg);
-        while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+        while (prg.isNotCompleted()) {
+            prg.oneStep();
             logAndDisplay(prg); // before the garbage collection
             collectGarbage(prg);
             logAndDisplay(prg); // after the garbage collection
