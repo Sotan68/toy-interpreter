@@ -61,11 +61,6 @@ class ExamplesTest {
         );
     }
 
-    private static Controller controllerFor(IStmt program) {
-        PrgState state = PrgState.of(program);
-        Repository repo = new Repository(state);
-        return new Controller(repo);
-    }
 
 
     // Ex4 — file with 15 and 50
@@ -76,10 +71,7 @@ class ExamplesTest {
         Path testIn = tmpDir.resolve("test.in");
         Files.writeString(testIn, "15\n50\n");
 
-        Controller ctrl = controllerFor(ex4WithPath(testIn.toString()));
-        ctrl.allStep();
-
-        List<?> out = ctrl.getRepo().getCrtPrg().getOut().getList();
+        List<?> out = run(ex4WithPath(testIn.toString())).getOut().getList();
         assertEquals(2, out.size());
         assertEquals(new IntValue(15), out.get(0));
         assertEquals(new IntValue(50), out.get(1));
@@ -93,10 +85,7 @@ class ExamplesTest {
         Path testIn = tmpDir.resolve("test.in");
         Files.writeString(testIn, "");
 
-        Controller ctrl = controllerFor(ex4WithPath(testIn.toString()));
-        ctrl.allStep();
-
-        List<?> out = ctrl.getRepo().getCrtPrg().getOut().getList();
+        List<?> out = run(ex4WithPath(testIn.toString())).getOut().getList();
         assertEquals(2, out.size());
         assertEquals(new IntValue(0), out.get(0));
         assertEquals(new IntValue(0), out.get(1));
@@ -108,10 +97,7 @@ class ExamplesTest {
 
     @Test
     void ex5PrintsFive() throws MyException {
-        Controller ctrl = controllerFor(EX5);
-        ctrl.allStep();
-
-        List<?> out = ctrl.getRepo().getCrtPrg().getOut().getList();
+        List<?> out = run(EX5).getOut().getList();
         assertEquals(1, out.size());
         assertEquals(new IntValue(5), out.get(0));
     }
@@ -135,20 +121,18 @@ class ExamplesTest {
                 )
         );
 
-        Controller ctrl = controllerFor(prg);
-        ctrl.allStep();
-
-        List<?> out = ctrl.getRepo().getCrtPrg().getOut().getList();
+        List<?> out = run(prg).getOut().getList();
         assertEquals(1, out.size());
         assertEquals(new IntValue(0), out.get(0));
     }
 
     // Ex6–Ex10 — expected results from the A4 sheet, section 1.4
 
+    // runs the program and returns the main program state
     private static PrgState run(IStmt program) throws MyException {
-        Controller ctrl = controllerFor(program);
-        ctrl.allStep();
-        return ctrl.getRepo().getCrtPrg();
+        PrgState state = PrgState.of(program);
+        new Controller(new Repository(state)).allStep();
+        return state;
     }
 
     @Test

@@ -77,7 +77,7 @@ class LogFileTest {
         PrgState state = PrgState.of(new VarDeclStmt("x", new IntType()));
         IRepository repo = new Repository(state, logPath.toString());
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
         repo.logPrgStateExec(state);
 
         String content = Files.readString(logPath);
@@ -90,7 +90,6 @@ class LogFileTest {
     void logPrgStateExecWithNoLogPathDoesNothing() {
         PrgState state = PrgState.of(null);
         IRepository repo = new Repository(state);
-        assertDoesNotThrow(() -> repo.logPrgStateExec());
         assertDoesNotThrow(() -> repo.logPrgStateExec(state));
     }
 
@@ -102,7 +101,7 @@ class LogFileTest {
         state.getHeap().allocate(new RefValue(1, new IntType()));
         IRepository repo = new Repository(state, logPath.toString());
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
 
         String content = Files.readString(logPath);
         assertTrue(content.indexOf("FileTable") < content.indexOf("Heap:"));

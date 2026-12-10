@@ -5,6 +5,8 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.repository.IRepository;
 
+import java.util.List;
+
 public class Controller {
     private final IRepository repo;
     private boolean displayFlag;
@@ -31,10 +33,11 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
-        if (prg == null) {
+        List<PrgState> prgList = repo.getPrgList();
+        if (prgList.isEmpty()) {
             throw new StatementException("repository has no program state");
         }
+        PrgState prg = prgList.get(0); // still one thread, until the scheduler (step 6)
         logAndDisplay(prg);
         while (prg.isNotCompleted()) {
             prg.oneStep();

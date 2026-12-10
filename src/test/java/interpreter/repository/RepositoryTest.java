@@ -1,12 +1,12 @@
 package interpreter.repository;
 
 import interpreter.model.PrgState;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyList;
-import interpreter.model.adt.MyStack;
 import interpreter.model.stmt.NopStmt;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,39 +21,62 @@ class RepositoryTest {
     }
 
     @Test
-    void getCrtPrgReturnsInitialProgramState() {
+    void constructorPutsOnlyTheMainProgram() {
         IRepository repo = new Repository(state1);
-        assertSame(state1, repo.getCrtPrg());
+        List<PrgState> list = repo.getPrgList();
+
+        assertEquals(1, list.size());
+        assertSame(state1, list.get(0));
     }
 
     @Test
-    void emptyRepositoryReturnsNullForCrtPrg() {
+    void emptyRepositoryHasEmptyList() {
         IRepository repo = new Repository();
-        assertNull(repo.getCrtPrg());
-        assertEquals(0, repo.getStates().size());
+        assertTrue(repo.getPrgList().isEmpty());
     }
 
     @Test
-    void addProgramStateAppendsToList() {
-        IRepository repo = new Repository();
-        repo.add(state1);
-        assertSame(state1, repo.getCrtPrg());
-        assertEquals(1, repo.getStates().size());
+    void setPrgListReplacesTheList() {
+        IRepository repo = new Repository(state1);
+        List<PrgState> newList = new ArrayList<>();
+        newList.add(state1);
+        newList.add(state2);
 
-        repo.add(state2);
-        assertEquals(2, repo.getStates().size());
-        assertSame(state1, repo.getCrtPrg());
+        repo.setPrgList(newList);
+
+        assertEquals(2, repo.getPrgList().size());
+        assertSame(state2, repo.getPrgList().get(1));
+    }
+
+    @Test
+    void getPrgListReturnsACopy() {
+        IRepository repo = new Repository(state1);
+
+        repo.getPrgList().add(state2); // changes only the copy
+
+        assertEquals(1, repo.getPrgList().size());
+    }
+
+    @Test
+    void setPrgListKeepsACopy() {
+        IRepository repo = new Repository();
+        List<PrgState> list = new ArrayList<>();
+        list.add(state1);
+
+        repo.setPrgList(list);
+        list.add(state2); // the repository does not see this
+
+        assertEquals(1, repo.getPrgList().size());
     }
 
     @Test
     void logFilePathConstructorsWork() {
         Repository repoWithLog = new Repository(state1, "log.txt");
         assertEquals("log.txt", repoWithLog.getLogFilePath());
-        assertSame(state1, repoWithLog.getCrtPrg());
+        assertSame(state1, repoWithLog.getPrgList().get(0));
 
         Repository repoPathOnly = new Repository("log2.txt");
         assertEquals("log2.txt", repoPathOnly.getLogFilePath());
-        assertNull(repoPathOnly.getCrtPrg());
+        assertTrue(repoPathOnly.getPrgList().isEmpty());
     }
 }
-

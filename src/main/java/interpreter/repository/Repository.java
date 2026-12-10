@@ -9,11 +9,10 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Repository implements IRepository {
-    private final List<PrgState> states;
+    private List<PrgState> prgList; // one program state per thread
     private final String logFilePath;
 
     public Repository() {
@@ -29,38 +28,26 @@ public class Repository implements IRepository {
     }
 
     public Repository(PrgState state, String logFilePath) {
-        this.states = new ArrayList<>();
+        this.prgList = new ArrayList<>();
         if (state != null) {
-            this.states.add(state);
+            this.prgList.add(state); // only the main program; the others come from fork
         }
         this.logFilePath = logFilePath != null ? logFilePath : "";
     }
 
+    // copies, so the controller and the repository never change the same list object
     @Override
-    public PrgState getCrtPrg() {
-        if (states.isEmpty()) {
-            return null;
-        }
-        return states.get(0);
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(prgList);
     }
 
     @Override
-    public void add(PrgState state) {
-        states.add(state);
-    }
-
-    @Override
-    public List<PrgState> getStates() {
-        return Collections.unmodifiableList(states);
+    public void setPrgList(List<PrgState> prgList) {
+        this.prgList = new ArrayList<>(prgList);
     }
 
     public String getLogFilePath() {
         return logFilePath;
-    }
-
-    @Override
-    public void logPrgStateExec() throws MyException {
-        logPrgStateExec(getCrtPrg());
     }
 
     @Override
