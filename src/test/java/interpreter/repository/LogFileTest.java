@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LogFileTest {
 
     @Test
-    void allStepLogsEveryStateWithFourSectionsInOrder(@TempDir Path tempDir) throws IOException, MyException {
+    void allStepLogsEveryStateWithFourSectionsInOrder(@TempDir Path tempDir) throws IOException, MyException, InterruptedException {
         Path logPath = tempDir.resolve("test_log.txt");
 
         // int v; v = 2; print(v)

@@ -61,6 +61,11 @@ public class Main {
         Repository repo10 = new Repository(state10, "log10.txt");
         Controller ctrl10 = new Controller(repo10, true);
 
+        // Example 11 — fork (concurrency)
+        PrgState state11 = PrgState.of(EX11);
+        Repository repo11 = new Repository(state11, "log11.txt");
+        Controller ctrl11 = new Controller(repo11, true);
+
         TextMenu menu = new TextMenu();
         menu.addCommand(new RunExampleCommand("1", "int v; v=2; print(v)", ctrl1));
         menu.addCommand(new RunExampleCommand("2", "int a; int b; a=2+3*5; b=a+1; print(b)", ctrl2));
@@ -72,6 +77,7 @@ public class Main {
         menu.addCommand(new RunExampleCommand("8", "Ref int v; new(v,20); print(rH(v)); wH(v,30); print(rH(v)+5)", ctrl8));
         menu.addCommand(new RunExampleCommand("9", "Ref int v; new(v,20); Ref Ref int a; new(a,v); new(v,30); print(rH(rH(a)))", ctrl9));
         menu.addCommand(new RunExampleCommand("10", "int v; v=4; while (v>0) (print(v); v=v-1); print(v)", ctrl10));
+        menu.addCommand(new RunExampleCommand("11", "int v; Ref int a; v=10; new(a,22); fork(wH(a,30); v=32; print(v); print(rH(a))); print(v); print(rH(a))", ctrl11));
         menu.addCommand(new ExitCommand("0", "Exit"));
  
         menu.show();

@@ -15,28 +15,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ControllerTest {
 
-    private static PrgState run(IStmt program) throws MyException {
+    private static PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         new Controller(new Repository(state), false).allStep(); // display off
         return state;
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));

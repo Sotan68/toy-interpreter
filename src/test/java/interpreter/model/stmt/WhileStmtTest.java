@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class WhileStmtTest {
 
     // int v; v = start; (while (v > 0) (print(v); v = v - 1))
-    private static PrgState runCountdown(int start) throws MyException {
+    private static PrgState runCountdown(int start) throws MyException, InterruptedException {
         IStmt body = new CompStmt(
                 new PrintStmt(new VarExp("v")),
                 new AssignStmt("v", new ArithExp(ArithOp.SUB, new VarExp("v"), new ValueExp(new IntValue(1))))
@@ -42,7 +42,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void loopRunsZeroTimes() throws MyException {
+    void loopRunsZeroTimes() throws MyException, InterruptedException {
         PrgState state = runCountdown(0);
 
         assertEquals(0, state.getOut().size());
@@ -50,7 +50,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void loopRunsOnce() throws MyException {
+    void loopRunsOnce() throws MyException, InterruptedException {
         PrgState state = runCountdown(1);
 
         assertEquals("{1}", state.getOut().toString());
@@ -58,7 +58,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void loopRunsSeveralTimes() throws MyException {
+    void loopRunsSeveralTimes() throws MyException, InterruptedException {
         PrgState state = runCountdown(4);
 
         assertEquals("{4, 3, 2, 1}", state.getOut().toString());

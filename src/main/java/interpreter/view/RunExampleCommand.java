@@ -29,7 +29,7 @@ public class RunExampleCommand extends Command {
                 System.out.println("Final state:");
                 System.out.println(prg);
             }
-        } catch (MyException e) {
+        } catch (MyException | InterruptedException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }

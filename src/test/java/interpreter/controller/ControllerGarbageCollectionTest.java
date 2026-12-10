@@ -36,7 +36,7 @@ class ControllerGarbageCollectionTest {
     }
 
     @Test
-    void keepsALocationThatIsReachableOnlyThroughTheHeap() throws MyException {
+    void keepsALocationThatIsReachableOnlyThroughTheHeap() throws MyException, InterruptedException {
         // Ex9: Ref int v; new(v, 20); Ref Ref int a; new(a, v); new(v, 30); print(rH(rH(a)))
         IStmt program = sequence(
                 new VarDeclStmt("v", new RefType(new IntType())),
@@ -55,12 +55,15 @@ class ControllerGarbageCollectionTest {
     }
 
     @Test
-    void removesGarbageAndLogsTheStateBeforeAndAfter(@TempDir Path tempDir) throws MyException, IOException {
-        // Ref int v; new(v, 20); new(v, 30)  -> address 1 becomes garbage
+    void removesGarbageAndLogsTheStateBeforeAndAfter(@TempDir Path tempDir) throws MyException, IOException, InterruptedException {
+        // Ref int v; new(v, 20); new(v, 30); print(rH(v))  -> address 1 becomes garbage
+        // (the collector runs at the start of each round, so the garbage made by
+        //  new(v, 30) is removed before print(rH(v)) is executed)
         IStmt program = sequence(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new NewStmt("v", new ValueExp(new IntValue(20))),
-                new NewStmt("v", new ValueExp(new IntValue(30)))
+                new NewStmt("v", new ValueExp(new IntValue(30))),
+                new PrintStmt(new ReadHeapExp(new VarExp("v")))
         );
         Path log = tempDir.resolve("gc_log.txt");
         PrgState state = PrgState.of(program);

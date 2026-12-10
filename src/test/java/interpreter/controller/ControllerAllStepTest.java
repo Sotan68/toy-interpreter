@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ControllerAllStepTest {
 
     @Test
-    void allStepExecutesProgramUntilStackIsEmpty() throws MyException {
+    void allStepExecutesProgramUntilStackIsEmpty() throws MyException, InterruptedException {
         // int v; v = 10; print(v)
         IStmt prg = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
@@ -75,7 +75,7 @@ class ControllerAllStepTest {
     }
 
     @Test
-    void allStepRunsWithDisplayFlagEnabled() throws MyException {
+    void allStepRunsWithDisplayFlagEnabled() throws MyException, InterruptedException {
         IStmt prg = new VarDeclStmt("a", new IntType());
         PrgState state = PrgState.of(prg);
         IRepository repo = new Repository(state);

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -67,7 +69,7 @@ class ExamplesTest {
 
 
     @Test
-    void ex4PrintsFifteenAndFifty(@TempDir Path tmpDir) throws MyException, IOException {
+    void ex4PrintsFifteenAndFifty(@TempDir Path tmpDir) throws MyException, IOException, InterruptedException {
         Path testIn = tmpDir.resolve("test.in");
         Files.writeString(testIn, "15\n50\n");
 
@@ -81,7 +83,7 @@ class ExamplesTest {
     // Ex4 — empty file → 0, 0
 
     @Test
-    void ex4PrintsZeroZeroForEmptyFile(@TempDir Path tmpDir) throws MyException, IOException {
+    void ex4PrintsZeroZeroForEmptyFile(@TempDir Path tmpDir) throws MyException, IOException, InterruptedException {
         Path testIn = tmpDir.resolve("test.in");
         Files.writeString(testIn, "");
 
@@ -96,7 +98,7 @@ class ExamplesTest {
 
 
     @Test
-    void ex5PrintsFive() throws MyException {
+    void ex5PrintsFive() throws MyException, InterruptedException {
         List<?> out = run(EX5).getOut().getList();
         assertEquals(1, out.size());
         assertEquals(new IntValue(5), out.get(0));
@@ -107,7 +109,7 @@ class ExamplesTest {
 
 
     @Test
-    void ex5PrintsZeroWhenConditionFalse() throws MyException {
+    void ex5PrintsZeroWhenConditionFalse() throws MyException, InterruptedException {
         // int v; v = 10; if (v < 8) then print(v) else print(0)  → prints 0
         IStmt prg = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
@@ -129,14 +131,14 @@ class ExamplesTest {
     // Ex6–Ex10 — expected results from the A4 sheet, section 1.4
 
     // runs the program and returns the main program state
-    private static PrgState run(IStmt program) throws MyException {
+    private static PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         new Controller(new Repository(state)).allStep();
         return state;
     }
 
     @Test
-    void ex6PrintsTheReferencesAndFillsTheHeap() throws MyException {
+    void ex6PrintsTheReferencesAndFillsTheHeap() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX6);
 
         assertEquals("{(1, int), (2, Ref(int))}", state.getOut().toString());
@@ -147,12 +149,12 @@ class ExamplesTest {
     }
 
     @Test
-    void ex7ReadsThroughTheHeap() throws MyException {
+    void ex7ReadsThroughTheHeap() throws MyException, InterruptedException {
         assertEquals("{20, 25}", run(Examples.EX7).getOut().toString());
     }
 
     @Test
-    void ex8WritesTheHeap() throws MyException {
+    void ex8WritesTheHeap() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX8);
 
         assertEquals("{20, 35}", state.getOut().toString());
@@ -160,12 +162,30 @@ class ExamplesTest {
     }
 
     @Test
-    void ex9PrintsTwentyWithTheSafeGarbageCollector() throws MyException {
+    void ex9PrintsTwentyWithTheSafeGarbageCollector() throws MyException, InterruptedException {
         assertEquals("{20}", run(Examples.EX9).getOut().toString());
     }
 
     @Test
-    void ex10CountsDownToZero() throws MyException {
+    void ex10CountsDownToZero() throws MyException, InterruptedException {
         assertEquals("{4, 3, 2, 1, 0}", run(Examples.EX10).getOut().toString());
+    }
+
+    @Test
+    void ex11RunsTwoThreads() throws MyException, InterruptedException {
+        PrgState main = run(Examples.EX11);
+
+        // Out {10, 30, 32, 30} - the order may change from one run to the next
+        List<Integer> out = new ArrayList<>();
+        for (Object v : main.getOut().getList()) {
+            out.add(((IntValue) v).val());
+        }
+        Collections.sort(out);
+        assertEquals(List.of(10, 30, 30, 32), out);
+
+        // main thread: v -> 10, a -> (1, int); the child changed only its own copy of v
+        assertEquals(new IntValue(10), main.getSymTable().lookup("v"));
+        assertEquals(new RefValue(1, new IntType()), main.getSymTable().lookup("a"));
+        assertEquals(Map.of(1, new IntValue(30)), main.getHeap().getContent());
     }
 }
