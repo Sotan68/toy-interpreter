@@ -82,4 +82,22 @@ class MyHeapTest {
         heap.setContent(Map.of(17, new IntValue(5), 2, new RefValue(17, new IntType())));
         assertEquals("2 --> (17, int)\n17 --> 5\n", heap.toString());
     }
+
+    @Test
+    void concurrentAllocationsGetDistinctAddresses() throws InterruptedException {
+        Thread[] threads = new Thread[4];
+        for (int t = 0; t < 4; t++) {
+            threads[t] = new Thread(() -> {
+                for (int i = 0; i < 1000; i++) {
+                    heap.allocate(new IntValue(i));
+                }
+            });
+            threads[t].start();
+        }
+        for (Thread thread : threads) {
+            thread.join();
+        }
+        // 4000 allocations -> 4000 different addresses, none given twice
+        assertEquals(4000, heap.getContent().size());
+    }
 }

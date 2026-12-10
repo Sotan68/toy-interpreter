@@ -39,4 +39,21 @@ class MyListTest {
         list.add("b");
         assertEquals("{a, b}", list.toString());
     }
+
+    @Test
+    void concurrentAddsDoNotLoseValues() throws InterruptedException {
+        Thread[] threads = new Thread[4];
+        for (int t = 0; t < 4; t++) {
+            threads[t] = new Thread(() -> {
+                for (int i = 0; i < 1000; i++) {
+                    list.add("x");
+                }
+            });
+            threads[t].start();
+        }
+        for (Thread thread : threads) {
+            thread.join();
+        }
+        assertEquals(4000, list.size());
+    }
 }
